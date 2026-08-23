@@ -3,8 +3,14 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.product import Product
-from app.schemas.product import ProductCreate
-
+from app.repositories.product_repository import (
+    create as create_product_record,
+    get_all as get_all_products,
+    get_by_id as get_product_by_id,
+    update as update_product_record,
+    deactivate as deactivate_product_record,
+)
+from app.schemas.product import ProductCreate, ProductUpdate
 
 def create_product(
     db: Session,
@@ -19,11 +25,9 @@ def create_product(
         cost_price=product_data.cost_price,
     )
 
-    db.add(product)
-
     try:
-        db.commit()
-        db.refresh(product)
+        return create_product_record(db, product)
+
     except IntegrityError:
         db.rollback()
 
@@ -32,17 +36,35 @@ def create_product(
             detail=f"Product with SKU '{product_data.sku}' already exists",
         )
 
-    return product
-
 
 def get_products(
     db: Session,
 ) -> list[Product]:
-    return db.query(Product).all()
+    return get_all_products(db)
 
 
 def get_product(
     db: Session,
     product_id: int,
 ) -> Product | None:
-    return db.get(Product, product_id)
+    return get_product_by_id(db, product_id)
+
+
+def update_product(
+    db: Session,
+    product: Product,
+    update_data: ProductUpdate,
+) -> Product:
+    changes = update_data.model_dump(exclude_unset=True)
+
+    if not changes:
+        return product
+
+    return update_product_record(db, product, changes)
+
+
+def deactivate_product(
+    db: Session,
+    product: Product,
+) -> Product:
+    return deactivate_product_record(db, product)
