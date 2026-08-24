@@ -4,6 +4,7 @@ from app.api.health import router as health_router
 from app.api.products import router as products_router
 from app.api.warehouses import router as warehouses_router
 from app.api.inventory import router as inventory_router
+from app.api.stock_movements import router as stock_movements_router
 
 from app.core.config import settings
 
@@ -17,3 +18,4 @@ app.include_router(health_router)
 app.include_router(products_router)
 app.include_router(warehouses_router)
 app.include_router(inventory_router)
+app.include_router(stock_movements_router)
