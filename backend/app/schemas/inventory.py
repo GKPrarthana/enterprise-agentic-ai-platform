@@ -10,6 +10,10 @@ class InventoryCreate(BaseModel):
     quantity: Decimal = Field(ge=0)
     reorder_level: Decimal = Field(ge=0)
 
+class InventoryAvailabilityResponse(BaseModel):
+    available: bool
+    available_quantity: Decimal
+    requested_quantity: Decimal
 
 class InventoryUpdate(BaseModel):
     quantity: Decimal | None = Field(default=None, ge=0)
